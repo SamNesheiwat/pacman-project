@@ -368,34 +368,27 @@ def cornersHeuristic(state: Any, problem: CornersProblem):
     """
     corners = problem.corners
     position, visited = state
-
-    remaining = []
-    for c in corners:
-        if c not in visited:
-            remaining.append(c)
-
-    if len(remaining) == 0:
+    
+    remaining = [c for c in corners if c not in visited]
+    
+    if not remaining:
         return 0
+    
+    def manhattan(p1, p2):
+        return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
+    dist_to_closest = min(manhattan(position, c) for c in remaining)
+    
+    if len(remaining) == 1:
+        return dist_to_closest
+    
+    max_dist = 0
+    for i in range(len(remaining)):
+        for j in range(i + 1, len(remaining)):
+            d = manhattan(remaining[i], remaining[j])
+            max_dist = max(max_dist, d)
+    
+    return dist_to_closest + max_dist
 
-    total_distance = 0
-    current = position
-
-    while len(remaining) > 0:
-        closest_corner = None
-        shortest = 999999
-
-        for corner in remaining:
-            dist = abs(current[0] - corner[0]) + abs(current[1] - corner[1])
-            if dist < shortest:
-                shortest = dist
-                closest_corner = corner
-
-        total_distance += shortest
-        current = closest_corner
-        remaining.remove(closest_corner)
-
-    return total_distance
-    return 0 # Default to trivial solution
 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
@@ -488,7 +481,15 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     problem.heuristicInfo['wallCount']
     """
     position, foodGrid = state
-    "*** YOUR CODE HERE ***"
+    food_list = foodGrid.asList()
+    if len(food_list) == 0:
+        return 0
+    farthest = 0
+    for fx, fy in food_list:
+        dist = util.manhattanDistance(position, (fx, fy))
+        if dist > farthest:
+            farthest = dist
+    return farthest
     return 0
 
 class ClosestDotSearchAgent(SearchAgent):
@@ -519,7 +520,8 @@ class ClosestDotSearchAgent(SearchAgent):
         walls = gameState.getWalls()
         problem = AnyFoodSearchProblem(gameState)
 
-        "*** YOUR CODE HERE ***"
+        path = search.bfs(problem)
+        return path
         util.raiseNotDefined()
 
 class AnyFoodSearchProblem(PositionSearchProblem):
@@ -555,7 +557,7 @@ class AnyFoodSearchProblem(PositionSearchProblem):
         """
         x,y = state
 
-        "*** YOUR CODE HERE ***"
+        return self.food[x][y]
         util.raiseNotDefined()
 
 def mazeDistance(point1: Tuple[int, int], point2: Tuple[int, int], gameState: pacman.GameState) -> int:

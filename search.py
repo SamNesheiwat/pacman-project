@@ -167,22 +167,26 @@ def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
     start = problem.getStartState()
     open_list = PriorityQueue()
     open_list.push((start, [], 0), 0)
-    cost_record = {}
+    visited_alrdy = set()
 
     while not open_list.isEmpty():
         state, path, cost_so_far = open_list.pop()
-        if state in cost_record and cost_so_far > cost_record[state]:
+        
+        if state in visited_alrdy:
             continue
-        cost_record[state] = cost_so_far
+        visited_alrdy.add(state)
+        
         if problem.isGoalState(state):
             return path
+        
         for nxt, step, step_cost in problem.getSuccessors(state):
-            new_cost = cost_so_far + step_cost
-            score = new_cost + heuristic(nxt, problem)
-            open_list.push((nxt, path + [step], new_cost), score)
+            if nxt not in visited_alrdy:
+                new_cost = cost_so_far + step_cost
+                score = new_cost + heuristic(nxt, problem)
+                open_list.push((nxt, path + [step], new_cost), score)
 
     return []
-    util.raiseNotDefined()
+
 
 
 # Abbreviations
