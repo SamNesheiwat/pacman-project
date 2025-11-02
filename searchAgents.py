@@ -482,15 +482,23 @@ def foodHeuristic(state: Tuple[Tuple, List[List]], problem: FoodSearchProblem):
     """
     position, foodGrid = state
     food_list = foodGrid.asList()
-    if len(food_list) == 0:
+    if not food_list:
         return 0
-    farthest = 0
-    for fx, fy in food_list:
-        dist = util.manhattanDistance(position, (fx, fy))
-        if dist > farthest:
-            farthest = dist
-    return farthest
-    return 0
+    distances = []
+    for food in food_list:
+        d = abs(position[0] - food[0]) + abs(position[1] - food[1])
+        distances.append(d)
+
+    if len(food_list) == 1:
+        return distances[0]
+
+    farthest_food = 0
+    for i in range(len(food_list)):
+        for j in range(i + 1, len(food_list)):
+            d = abs(food_list[i][0] - food_list[j][0]) + abs(food_list[i][1] - food_list[j][1])
+            if d > farthest_food:
+                farthest_food = d
+    return min(distances) + farthest_food
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
